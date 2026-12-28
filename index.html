@@ -1,1 +1,94 @@
-UPDATED_HTML
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valerie's Rotterdam Marathon 2027 Tracker</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); color: #e2e8f0; }
+.card { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.2); }
+.glow { box-shadow: 0 0 20px rgba(34, 197, 94, 0.3); }
+.phase-v1 { border-left: 4px solid #3b82f6; }
+.phase-v2 { border-left: 4px solid #a855f7; }
+.phase-wed { border-left: 4px solid #ef4444; }
+.done { opacity: 0.7; background: rgba(34, 197, 94, 0.1); }
+</style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+<div class="max-w-7xl mx-auto">
+  <div class="text-center mb-10">
+    <h1 class="text-4xl md:text-6xl font-bold bg-gradient-to-r from-green-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent mb-2">Valerie's Rotterdam Marathon</h1>
+    <p class="text-xl text-slate-300">11 april 2027 • Opbouw naar de finish</p>
+    <div id="countdown" class="mt-6 text-3xl md:text-5xl font-mono font-bold text-green-400 glow rounded-2xl p-6 inline-block"></div>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+    <div class="card rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-green-400" id="totalKm">0</div><div class="text-sm text-slate-400">Gelopen km</div></div>
+    <div class="card rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-blue-400" id="totalHours">0</div><div class="text-sm text-slate-400">Uren training</div></div>
+    <div class="card rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-purple-400" id="currentPhase">-</div><div class="text-sm text-slate-400">Huidige fase</div></div>
+    <div class="card rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-cyan-400" id="daysLeft">-</div><div class="text-sm text-slate-400">Dagen te gaan</div></div>
+  </div>
+  <div class="card rounded-2xl p-6 mb-10"><h2 class="text-2xl font-bold mb-4">Wekelijkse kilometers</h2><canvas id="kmChart" height="100"></canvas></div>
+  <div id="weeksContainer" class="space-y-8"></div>
+  <div class="card rounded-2xl p-6 mt-10"><h2 class="text-2xl font-bold mb-4">Trainingszones & Tempo's</h2><div class="grid md:grid-cols-2 gap-6 text-sm"><div><p><strong>DLT1</strong>: Herstel / Joggen • 6:00-6:30 min/km (RPE 3-4)</p><p><strong>DLT2</strong>: Duurloop tempo • 5:35-5:55 min/km (RPE 5)</p><p><strong>AD</strong>: Aerobe Drempel • 5:00-5:30 min/km (RPE 6-7)</p></div><div><p><strong>E-itv</strong>: VO₂max • 5:00-4:30 min/km (RPE 8)</p><p><strong>I-itv</strong>: Snelheid • 4:45-4:25 min/km (RPE 9)</p><p class="mt-2 text-slate-400">HFmax ≈ 193 bpm • AD th2 ≈ 171 bpm</p></div></div></div>
+</div>
+<script>
+const MARATHON_DATE = new Date('2027-04-11T09:30:00');
+let PLAN = [];
+function updateCountdown() {
+  const now = new Date();
+  const diff = MARATHON_DATE - now;
+  const days = Math.floor(diff / (1000*60*60*24));
+  const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+  document.getElementById('countdown').innerHTML = `${days}d ${hours}u`;
+  document.getElementById('daysLeft').textContent = days;
+}
+setInterval(updateCountdown, 60000);
+updateCountdown();
+function getCompleted() { return JSON.parse(localStorage.getItem('valerieCompleted') || '{}'); }
+function toggleComplete(id) { const c = getCompleted(); c[id] = !c[id]; localStorage.setItem('valerieCompleted', JSON.stringify(c)); render(); }
+function render() {
+  const completed = getCompleted();
+  const container = document.getElementById('weeksContainer');
+  container.innerHTML = '';
+  let totalKm = 0, totalMin = 0, weeklyKm = [];
+  PLAN.forEach((week, wi) => {
+    const phaseClass = week.phase?.includes('V2') ? 'phase-v2' : week.phase?.includes('Wedstrijd') ? 'phase-wed' : 'phase-v1';
+    let weekKm = 0;
+    const weekDiv = document.createElement('div');
+    weekDiv.className = `card rounded-2xl p-6 ${phaseClass}`;
+    weekDiv.innerHTML = `<h2 class="text-2xl font-bold mb-1">${week.week}</h2><p class="text-slate-400 mb-4">${week.phase || ''}</p>`;
+    const daysGrid = document.createElement('div');
+    daysGrid.className = 'grid md:grid-cols-2 lg:grid-cols-3 gap-4';
+    week.days.forEach((day, di) => {
+      const id = `${wi}-${di}`;
+      const isDone = completed[id];
+      if (day.km) weekKm += parseFloat(day.km) || 0;
+      if (day.tijd) { const parts = day.tijd.split(':'); if (parts.length >= 2) totalMin += parseInt(parts[0])*60 + parseInt(parts[1]); }
+      const card = document.createElement('div');
+      card.className = `rounded-xl p-4 border border-slate-700 ${isDone ? 'done' : ''}`;
+      const sportIcon = day.sport === 'Run' ? 'fa-person-running' : day.sport === 'HYROX' ? 'fa-dumbbell' : day.sport === 'Cycle' ? 'fa-bicycle' : 'fa-walking';
+      card.innerHTML = `<div class="flex justify-between items-start"><div><div class="font-bold">${day.dag.toUpperCase()} ${day.datum.slice(5)}</div><div class="text-sm text-green-400 mt-1">${day.training || day.notities || 'Rust / herstel'}</div>${day.notities && day.training ? `<div class="text-xs text-slate-400 mt-1">${day.notities}</div>` : ''}${day.km ? `<div class="text-sm mt-2"><i class="fas fa-road mr-1"></i> ${day.km} km • ${day.tijd || ''} • ${day.kcal || ''} kcal</div>` : ''}${day.hfr_avg ? `<div class="text-xs text-slate-400">HF avg ${day.hfr_avg} / max ${day.hfr_max || '-'}</div>` : ''}</div><button onclick="toggleComplete('${id}')" class="text-2xl ${isDone ? 'text-green-400' : 'text-slate-500'}"><i class="fas ${isDone ? 'fa-check-circle' : 'fa-circle'}"></i></button></div><div class="mt-2 text-xs text-slate-500"><i class="fas ${sportIcon}"></i> ${day.sport || ''} ${day.ondergrond ? '• ' + day.ondergrond : ''}</div>`;
+      daysGrid.appendChild(card);
+    });
+    weekDiv.appendChild(daysGrid);
+    container.appendChild(weekDiv);
+    weeklyKm.push(weekKm);
+    totalKm += weekKm;
+  });
+  document.getElementById('totalKm').textContent = totalKm.toFixed(1);
+  document.getElementById('totalHours').textContent = (totalMin/60).toFixed(1);
+  const today = new Date().toISOString().slice(0,10);
+  let phase = 'Opbouw';
+  PLAN.forEach(w => { if (w.days.some(d => d.datum === today || (d.datum < today && w.days[w.days.length-1].datum >= today))) phase = w.phase; });
+  document.getElementById('currentPhase').textContent = phase?.split(' ')[0] || 'V1';
+  if (window.kmChartInstance) window.kmChartInstance.destroy();
+  const ctx = document.getElementById('kmChart').getContext('2d');
+  window.kmChartInstance = new Chart(ctx, { type: 'bar', data: { labels: PLAN.map(w => w.week.replace('Week ','W')), datasets: [{ label: 'Km', data: weeklyKm, backgroundColor: 'rgba(34, 197, 94, 0.6)', borderColor: 'rgb(34, 197, 94)', borderWidth: 1 }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } } });
+}
+fetch('plan.json').then(r => r.json()).then(data => { PLAN = data; render(); }).catch(e => { console.error(e); alert('Kon plan niet laden'); });
+</script>
+</body>
+</html>
