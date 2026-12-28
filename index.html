@@ -156,6 +156,12 @@ dialog .klaar p{flex:1 1 220px;font-size:15px;line-height:1.35;color:#56616a}
 .knoppen{display:flex;flex-wrap:wrap;gap:10px}
 .verslag{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-bottom:clamp(56px,7vw,96px)}
 @media(max-width:1020px){#week .vraag{width:auto;padding-inline:14px;margin-left:6px}}
+#eindtijd{background:var(--zon)}
+#eindtijd .top{display:flex;justify-content:space-between;align-items:start;gap:20px 40px;flex-wrap:wrap}
+#eindtijd .top>div{flex:1 1 420px}
+#koers{display:block;width:100%;margin-top:32px;overflow:visible}
+#eindtijd .hoe{margin-top:26px;max-width:68ch;font-size:16px}
+#eindtijd :focus-visible{outline-color:var(--petrol)}
 #finish{background:#050505;color:#fff;padding:0;overflow:hidden}
 #finish .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,64px);align-items:center}
 #finish img{display:block;width:100%;-webkit-mask:linear-gradient(90deg,#0000,#000 12% 84%,#0000),linear-gradient(#0000,#000 6% 84%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 12% 84%,#0000) intersect,linear-gradient(#0000,#000 6% 84%,#0000)}
@@ -203,6 +209,12 @@ footer{background:#050505;color:#d3dade;padding:30px 0}
   <p class="sub">Van rustig naar snel, in minuten per kilometer. De stippellijn is je marathontempo.</p>
   <div class="lad" id="ladder"></div>
   <p class="hf">Je maximale hartslag ligt rond 193 slagen per minuut, je drempel (AD th2) rond 171. RPE is hoe zwaar het voelt, op een schaal van 1 tot 10.</p>
+</div></section>
+
+<section id="eindtijd"><div class="in">
+  <div class="top"><div><h2 id="ekop"></h2><p class="sub" id="esub"></p></div><div class="knoppen" style="flex:none" id="eknop"></div></div>
+  <svg id="koers" role="img"></svg>
+  <p class="hoe" id="ehoe">De snelste tijd geldt als je het tempo van je laatste test tot de finish volhoudt. De langzaamste rekent met de vertraging die lopers op een langere afstand meestal hebben (formule van Riegel). Hoe langer de test, hoe smaller de marge; de gestippelde vakken laten dat zien voor de tests die nog komen. Weer, parcours en vorm van de dag tellen niet mee.</p>
 </div></section>
 
 <section id="finish"><div class="in">
@@ -612,7 +624,7 @@ function vraag(d) {
   $('fdag').textContent = datum(d.datum, lang); $('fkop').textContent = d.kop;
   $('fvragen').innerHTML = VRAGEN.filter(q => !q.als || q.als(d)).map(q => `<fieldset><legend>${q.v}${q.k === 'rpe' ? `<small>1 is heel licht, 10 is alles gegeven${z ? `. Bedoeld was ${z}` : ''}</small>` : ''}</legend>
     <div class="keuze ${q.tien ? 'tien' : ''}">${q.o.map(o => `<button type="button" data-k="${q.k}" data-o="${o}" aria-pressed="${g[q.k] === o}">${o}</button>`).join('')}</div></fieldset>`).join('') +
-    `<fieldset><legend>Je cijfers<small>van je horloge, als je ze hebt</small></legend><div class="velden">
+    `<fieldset><legend>Je cijfers<small>${d.test ? 'alleen de test zelf, zonder warming-up' : 'van je horloge, als je ze hebt'}</small></legend><div class="velden">
       ${d.rent || d.km || d.soort === 'herstel' ? `<label><input id="f-km" inputmode="decimal" autocomplete="off" value="${d.km ? String(d.km).replace('.', ',') : ''}"> km</label>` : ''}
       <span><input id="f-u" aria-label="Uren" inputmode="numeric" autocomplete="off" style="width:54px" value="${s ? Math.floor(s/3600) : ''}"> uur <input id="f-m" aria-label="Minuten" inputmode="numeric" autocomplete="off" style="width:60px" value="${s ? Math.floor(s/60)%60 : ''}"> min <input id="f-s" aria-label="Seconden" inputmode="numeric" autocomplete="off" style="width:60px" value="${s ? s%60 : ''}"> sec</span>
       <label><input id="f-hf" inputmode="numeric" autocomplete="off" value="${d.hfr_avg || ''}"> gemiddelde hartslag</label></div></fieldset>
@@ -773,6 +785,54 @@ function tekenHart(lange) {
     .map(f => `<div><dt>${f[1]}</dt><dd>${f[0]}</dd></div>`).join('');
 }
 
+/* Voorspelde eindtijd, uit de testlopen op marathontempo */
+const AFSTAND = 42.195, DOEL = TEMPO*AFSTAND;
+let toonTijd = true;
+try { toonTijd = localStorage.getItem('valerieVoorspelling') !== 'uit'; } catch (e) {}
+function voorspel(d) {
+  if (!d.loop || d.km < 15 || d.km > AFSTAND) return null;
+  const p = d.sec/d.km; if (p < 170 || p > 720) return null; // vrijwel zeker een typefout
+  return {snel:p*AFSTAND, traag:d.sec*(AFSTAND/d.km)**1.06};
+}
+const um = s => { const m = Math.round(s/60); return Math.floor(m/60) + ':' + String(m%60).padStart(2,'0'); };
+const minuten = s => { const m = Math.max(1, Math.round(s/60)); return m + (m === 1 ? ' minuut' : ' minuten'); };
+function eindtijd() {
+  const race = dagen.find(d => d.race), klaar = race.sec > 0, rij = tests.map(d => ({d, v:voorspel(d)})), met = rij.filter(q => q.v), l = met[met.length-1], vorig = met[met.length-2];
+  const volgend = tests.find(d => d.datum >= nu && !voorspel(d)), open = tests.filter(d => d.datum <= nu && !voorspel(d)).pop();
+  const zien = toonTijd || klaar;
+  $('koers').style.display = $('ehoe').style.display = zien && !klaar ? '' : 'none';
+  $('eknop').innerHTML = klaar ? '' : (zien && open ? `<button class="vink vraag" data-id="${open.id}">Vul je ${open.test} km test in</button>` : '') + `<button class="vink" id="etoon">${zien ? 'Verberg voorspelling' : 'Toon voorspelling'}</button>`;
+  if (klaar) { $('ekop').textContent = `Gelopen in ${uur(race.sec)}`; $('esub').textContent = race.sec <= DOEL ? 'Sneller dan je doel van ' + uur(DOEL) + '. Wat een race.' : 'De marathon van Rotterdam staat op je naam.'; return; }
+  if (!zien) { $('ekop').textContent = 'Voorspelde eindtijd'; $('esub').textContent = 'Verborgen. Lopen gaat soms beter zonder een tijd in je hoofd.'; return; }
+  if (!l) {
+    $('ekop').textContent = volgend ? `Je eerste voorspelling komt op ${datum(volgend.datum, {day:'numeric', month:'long'})}` : 'Nog geen voorspelling';
+    $('esub').textContent = volgend ? `Vul na je ${volgend.test} km test je afstand en tijd in. Daarna zie je na elke test of ${uur(DOEL)} dichterbij komt.` : 'Vul bij een testloop je afstand en tijd in om er een te zien.';
+  } else {
+    const {snel, traag} = l.v, gem = q => (q.v.snel + q.v.traag)/2, v = vorig ? gem(vorig) - gem(l) : 0;
+    $('ekop').textContent = `Op koers voor ${um(snel)} tot ${um(traag)}`;
+    $('esub').textContent = (traag <= DOEL ? `Ook de langzaamste schatting is sneller dan je doel van ${uur(DOEL)}.` : snel <= DOEL + 30 ? `Je doel van ${uur(DOEL)} ligt binnen bereik.` : `Je doel van ${uur(DOEL)} ligt nog ${minuten(snel - DOEL)} onder je snelste schatting.`)
+      + (Math.abs(v) >= 60 ? ` De schatting is ${minuten(Math.abs(v))} ${v > 0 ? 'sneller' : 'langzamer'} dan na je vorige test.` : '')
+      + (volgend ? ` Volgende test: ${volgend.test} km op ${datum(volgend.datum, {day:'numeric', month:'long'})}.` : '');
+  }
+  const s = $('koers'), w = s.clientWidth, kl = w < 700, h = kl ? 330 : 400, c = w/5, on = h - 62, bo = 34;
+  const lo = Math.min(DOEL - 420, ...met.map(q => q.v.snel - 240)), hi = Math.max(DOEL + 900, ...met.map(q => q.v.traag + 240)), y = q => bo + (hi - q)/(hi - lo)*(on - bo), bw = kl ? 40 : 96, f = kl ? 16 : 24;
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.style.height = h + 'px';
+  s.setAttribute('aria-label', `Doel ${uur(DOEL)}. ` + rij.map(q => `Test ${q.d.test} km: ${q.v ? um(q.v.snel) + ' tot ' + um(q.v.traag) : 'nog niet ingevuld'}`).join('. '));
+  const T = (x, yy, txt, e = '') => `<text x="${x}" y="${yy}" text-anchor="middle" font-size="${kl?14:17}" fill="#23282d" ${e}>${txt}</text>`;
+  let o = `<path d="M0 ${y(DOEL)}H${w}" stroke="#0d4656" stroke-width="4" stroke-dasharray="14 9"/>`;
+  rij.forEach(({d, v}, i) => {
+    const x = c*(i + .5), laatste = l && l.d === d;
+    if (v) { const a = y(v.traag), b = Math.max(y(v.snel), a + 8);
+      o += `<rect x="${x-bw/2}" y="${a}" width="${bw}" height="${b-a}" rx="4" fill="${laatste ? '#23282d' : '#23282d80'}"/>` + T(x, a-9, um(v.traag), `style="font-size:${f}px;paint-order:stroke;stroke:#f6b94f;stroke-width:8px" font-weight="900"`) + T(x, b+f+2, um(v.snel), `style="font-size:${f}px;paint-order:stroke;stroke:#f6b94f;stroke-width:8px" font-weight="900"`); }
+    else { const u = (AFSTAND/d.test)**.06, a = y(DOEL*u), b = y(DOEL); // zo breed wordt de marge bij deze afstand
+      o += `<rect x="${x-bw/2}" y="${a}" width="${bw}" height="${Math.max(8, b-a)}" rx="4" fill="none" stroke="#23282d" stroke-width="2.5" stroke-dasharray="5 6"/>`; }
+    o += T(x, on+28, d.test + ' km', 'font-weight="900"') + T(x, on+50, datum(d.datum, kort));
+  });
+  o += `<circle cx="${c*4.5}" cy="${y(DOEL)}" r="${kl?11:16}" fill="#0d4656"/>` + T(c*4.5, y(DOEL)-(kl?22:32), uur(DOEL), `style="font-size:${kl?17:30}px" font-weight="900"`) + T(c*4.5, y(DOEL)-(kl?42:66), 'Je doel', 'font-weight="700"') + T(c*4.5, on+28, kl ? 'Finish' : 'Rotterdam', 'font-weight="900"') + T(c*4.5, on+50, '11 apr');
+  s.innerHTML = o;
+}
+$('eknop').addEventListener('click', e => { if (e.target.id !== 'etoon') return; toonTijd = !toonTijd; try { localStorage.setItem('valerieVoorspelling', toonTijd ? 'aan' : 'uit'); } catch (e) {} eindtijd(); $('etoon').focus(); });
+
 const P0 = 400, P1 = 255, pos = s => (P0 - s)/(P0 - P1)*100;
 $('ladder').style.setProperty('--m', pos(TEMPO) + '%');
 $('ladder').innerHTML = `<div class="mt"><div><span>Marathontempo 5:45, finish in ${uur(TEMPO*42.195)}</span></div></div>` + ZONES.map(z =>
@@ -781,7 +841,7 @@ $('leg').innerHTML = Object.values(SOORT).map(([n, k]) => `<span><i style="backg
 $('scene').style.width = W + 'px';
 $('scene').innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true">${stad()}<g id="laag"></g></svg>` + PLAN.map((w, i) => `<button data-w="${i}" style="left:${i*C}px;width:${C}px" aria-label="${w.week}"></button>`).join('');
 
-function alles() { vandaag(); scene(); week(); hart(); }
+function alles() { vandaag(); scene(); week(); hart(); eindtijd(); }
 const kies = (i, schuif) => { gekozen = Math.max(0, Math.min(PLAN.length-1, i)); scene(); week(); if (schuif) naar(true); };
 $('terug').onclick = () => kies(gekozen-1, true);
 $('verder').onclick = () => kies(gekozen+1, true);
@@ -812,6 +872,7 @@ if (!stil) {
 }
 alles(); klok(); naar(false); toonAccount(); sync(); setInterval(klok, 30000);
 const ro = new ResizeObserver(hart); ro.observe($('lijn').parentElement);
+const ro2 = new ResizeObserver(eindtijd); ro2.observe($('koers').parentElement);
 }
 </script>
 </body>
