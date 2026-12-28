@@ -3,102 +3,226 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Valerie • Rotterdam Marathon 2027</title>
+<title>Valerie · Rotterdam 2027</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;700&display=swap');
-body { font-family: 'Inter', sans-serif; background: #020617; color: #e2e8f0; }
-.gradient-text { background: linear-gradient(90deg, #22d3ee, #34d399, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); }
-.glow-green { box-shadow: 0 0 40px rgba(34, 197, 94, 0.25); }
-.phase-v1 { border-left: 3px solid #38bdf8; }
-.phase-v2 { border-left: 3px solid #c084fc; }
-.phase-wed { border-left: 3px solid #f87171; }
-.done { background: rgba(34, 197, 94, 0.08); }
-.card-hover:hover { transform: translateY(-2px); transition: all 0.2s ease; }
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+
+:root {
+  --bg: #05070b;
+  --surface: #0c1017;
+  --surface2: #121820;
+  --border: rgba(255,255,255,0.06);
+  --accent: #3ee0b1;
+  --accent-dim: rgba(62,224,177,0.12);
+  --text: #e8eaed;
+  --muted: #8b929e;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Geist', system-ui, sans-serif; }
+.serif { font-family: 'Instrument Serif', serif; }
+
+.tab-btn {
+  position: relative;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tab-btn.active {
+  color: #000;
+  background: var(--accent);
+}
+.tab-btn:not(.active):hover { color: var(--text); background: rgba(255,255,255,0.04); }
+
+.panel { display: none; animation: fadeUp 0.35s ease; }
+.panel.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.glass {
+  background: rgba(12, 16, 23, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+.day-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 14px;
+  transition: all 0.2s ease;
+}
+.day-card:hover { background: rgba(255,255,255,0.035); border-color: rgba(255,255,255,0.08); }
+.day-card.done { background: rgba(62,224,177,0.06); border-color: rgba(62,224,177,0.15); }
+.day-card.today { box-shadow: 0 0 0 1px var(--accent); }
+
+.phase-bar { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #5b9cff, #3ee0b1); }
+.phase-v2 .phase-bar { background: linear-gradient(90deg, #b388ff, #3ee0b1); }
+.phase-race .phase-bar { background: linear-gradient(90deg, #ff7a7a, #3ee0b1); }
+
+.stat { font-variant-numeric: tabular-nums; }
+.pulse { animation: pulse 2.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+.zone-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.zone-dlt1 { background: rgba(91,156,255,0.15); color: #7ab0ff; }
+.zone-dlt2 { background: rgba(62,224,177,0.15); color: #3ee0b1; }
+.zone-ad { background: rgba(179,136,255,0.15); color: #c4a6ff; }
+.zone-eitv { background: rgba(255,179,71,0.15); color: #ffb347; }
+.zone-iitv { background: rgba(255,122,122,0.15); color: #ff7a7a; }
 </style>
 </head>
-<body class="min-h-screen">
-<!-- Hero -->
-<div class="relative overflow-hidden">
-  <div class="absolute inset-0 bg-gradient-to-br from-cyan-950/40 via-slate-950 to-emerald-950/30"></div>
-  <div class="relative max-w-6xl mx-auto px-6 pt-16 pb-12 text-center">
-    <div class="inline-block px-4 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-sm font-medium mb-6">
-      NN Marathon Rotterdam • 11 april 2027
-    </div>
-    <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-4">
-      <span class="gradient-text">Valerie</span>
-    </h1>
-    <p class="text-2xl md:text-3xl text-slate-300 font-light mb-2">Road to Rotterdam</p>
-    <div id="countdown" class="mt-8 text-4xl md:text-6xl font-mono font-bold text-emerald-400 glow-green rounded-3xl px-8 py-6 inline-block glass"></div>
-    <p class="mt-4 text-slate-500 text-sm">Dagen • Uren • Minuten tot de start</p>
-  </div>
-</div>
+<body>
+<div class="max-w-5xl mx-auto px-5 py-8 md:py-12">
 
-<div class="max-w-6xl mx-auto px-6 pb-20">
-  <!-- Stats -->
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10 -mt-6">
-    <div class="glass rounded-2xl p-6 text-center card-hover">
-      <div class="text-4xl font-bold text-emerald-400" id="totalKm">0</div>
-      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">Kilometer</div>
-    </div>
-    <div class="glass rounded-2xl p-6 text-center card-hover">
-      <div class="text-4xl font-bold text-cyan-400" id="totalHours">0</div>
-      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">Uren</div>
-    </div>
-    <div class="glass rounded-2xl p-6 text-center card-hover">
-      <div class="text-4xl font-bold text-violet-400" id="currentPhase">—</div>
-      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">Fase</div>
-    </div>
-    <div class="glass rounded-2xl p-6 text-center card-hover">
-      <div class="text-4xl font-bold text-amber-400" id="progressPct">0%</div>
-      <div class="text-xs uppercase tracking-wider text-slate-400 mt-1">Voortgang</div>
-    </div>
-  </div>
-
-  <!-- Chart -->
-  <div class="glass rounded-3xl p-6 mb-10">
-    <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-      <i class="fas fa-chart-bar text-emerald-400"></i> Wekelijkse kilometers
-    </h2>
-    <canvas id="kmChart" height="90"></canvas>
-  </div>
-
-  <!-- Weeks -->
-  <div id="weeksContainer" class="space-y-6"></div>
-
-  <!-- Footer zones -->
-  <div class="glass rounded-3xl p-8 mt-12">
-    <h2 class="text-2xl font-bold mb-6 gradient-text">Zones & Tempo's</h2>
-    <div class="grid md:grid-cols-3 gap-6 text-sm">
-      <div class="space-y-2">
-        <div class="font-semibold text-cyan-300">DLT1 • Herstel</div>
-        <div class="text-slate-400">6:00 – 6:30 min/km • RPE 3-4</div>
-        <div class="font-semibold text-emerald-300 mt-4">DLT2 • Duurloop</div>
-        <div class="text-slate-400">5:35 – 5:55 min/km • RPE 5</div>
+  <!-- Header -->
+  <header class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div>
+      <div class="flex items-center gap-2 text-xs text-slate-500 mb-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse"></span>
+        NN Marathon Rotterdam
       </div>
-      <div class="space-y-2">
-        <div class="font-semibold text-violet-300">AD • Aerobe Drempel</div>
-        <div class="text-slate-400">5:00 – 5:30 min/km • RPE 6-7</div>
-        <div class="font-semibold text-amber-300 mt-4">E-itv • VO₂max</div>
-        <div class="text-slate-400">4:30 – 5:00 min/km • RPE 8</div>
+      <h1 class="text-4xl md:text-6xl font-medium tracking-tight leading-none">
+        <span class="serif italic text-slate-200">Valerie</span>
+      </h1>
+      <p class="text-slate-500 mt-2 text-sm">11 april 2027</p>
+    </div>
+    <div class="text-right">
+      <div class="text-xs text-slate-500 mb-1">Tot de start</div>
+      <div id="countdown" class="text-3xl md:text-4xl font-medium tracking-tight stat accent" style="color:var(--accent)"></div>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="flex gap-1 mb-8 overflow-x-auto pb-1">
+    <button class="tab-btn active" data-tab="overzicht">Overzicht</button>
+    <button class="tab-btn" data-tab="schema">Schema</button>
+    <button class="tab-btn" data-tab="voortgang">Voortgang</button>
+    <button class="tab-btn" data-tab="zones">Zones</button>
+    <button class="tab-btn" data-tab="tools">Tools</button>
+  </div>
+
+  <!-- OVERZICHT -->
+  <div id="panel-overzicht" class="panel active">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+      <div class="glass rounded-2xl p-5"><div class="text-xs text-slate-500 mb-1">Kilometer</div><div id="totalKm" class="text-3xl font-medium stat">0</div></div>
+      <div class="glass rounded-2xl p-5"><div class="text-xs text-slate-500 mb-1">Uren</div><div id="totalHours" class="text-3xl font-medium stat">0</div></div>
+      <div class="glass rounded-2xl p-5"><div class="text-xs text-slate-500 mb-1">Fase</div><div id="currentPhase" class="text-2xl font-medium">—</div></div>
+      <div class="glass rounded-2xl p-5"><div class="text-xs text-slate-500 mb-1">Voortgang</div><div id="progressPct" class="text-3xl font-medium stat" style="color:var(--accent)">0%</div></div>
+    </div>
+    <div class="glass rounded-3xl p-6 mb-8">
+      <div class="flex items-center justify-between mb-4"><h2 class="font-medium">Wekelijkse kilometers</h2><span class="text-xs text-slate-500">18 weken</span></div>
+      <canvas id="kmChart" height="110"></canvas>
+    </div>
+    <div id="thisWeek" class="glass rounded-3xl p-6"></div>
+  </div>
+
+  <!-- SCHEMA -->
+  <div id="panel-schema" class="panel">
+    <div id="weeksContainer" class="space-y-4"></div>
+  </div>
+
+  <!-- VOORTGANG -->
+  <div id="panel-voortgang" class="panel">
+    <div class="grid md:grid-cols-2 gap-4 mb-6">
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-medium mb-4">Volume</h3>
+        <canvas id="volumeChart" height="160"></canvas>
       </div>
-      <div class="space-y-2">
-        <div class="font-semibold text-rose-300">I-itv • Snelheid</div>
-        <div class="text-slate-400">4:25 – 4:45 min/km • RPE 9</div>
-        <div class="mt-6 text-slate-500 text-xs">HFmax ≈ 193 bpm<br>AD th2 ≈ 171 bpm</div>
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-medium mb-4">Milestones</h3>
+        <div id="milestones" class="space-y-3 text-sm"></div>
       </div>
     </div>
+    <div class="glass rounded-3xl p-6">
+      <h3 class="font-medium mb-4">Lange duurloop progressie</h3>
+      <div id="longRuns" class="text-sm text-slate-400"></div>
+    </div>
   </div>
 
-  <p class="text-center text-slate-600 text-xs mt-10">Gemaakt voor Valerie • Rotterdam Marathon 2027</p>
+  <!-- ZONES -->
+  <div id="panel-zones" class="panel">
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-medium mb-5">Hartslag & Tempo</h3>
+        <div class="space-y-4 text-sm">
+          <div class="flex items-center justify-between"><span class="zone-pill zone-dlt1">DLT1</span><span class="text-slate-400">6:00–6:30 · RPE 3-4 · herstel</span></div>
+          <div class="flex items-center justify-between"><span class="zone-pill zone-dlt2">DLT2</span><span class="text-slate-400">5:35–5:55 · RPE 5 · duur</span></div>
+          <div class="flex items-center justify-between"><span class="zone-pill zone-ad">AD</span><span class="text-slate-400">5:00–5:30 · RPE 6-7 · drempel</span></div>
+          <div class="flex items-center justify-between"><span class="zone-pill zone-eitv">E-itv</span><span class="text-slate-400">4:30–5:00 · RPE 8 · VO₂</span></div>
+          <div class="flex items-center justify-between"><span class="zone-pill zone-iitv">I-itv</span><span class="text-slate-400">4:25–4:45 · RPE 9 · snelheid</span></div>
+        </div>
+        <div class="mt-6 pt-5 border-t border-white/5 text-xs text-slate-500">HFmax ≈ 193 bpm · AD th2 ≈ 171 bpm</div>
+      </div>
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-medium mb-5">Yasso 800 → Marathon</h3>
+        <div class="space-y-2 text-sm text-slate-400">
+          <div class="flex justify-between"><span>3:50</span><span class="text-slate-300">3:50</span></div>
+          <div class="flex justify-between"><span>3:55</span><span class="text-slate-300">3:55</span></div>
+          <div class="flex justify-between"><span>4:00</span><span class="text-slate-300">4:00</span></div>
+          <div class="flex justify-between"><span>4:05</span><span class="text-slate-300">4:05</span></div>
+          <div class="flex justify-between"><span>4:10</span><span class="text-slate-300">4:10</span></div>
+        </div>
+        <p class="text-xs text-slate-500 mt-5">Gemiddelde van 8–10 × 800m met gelijke rust.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLS -->
+  <div id="panel-tools" class="panel">
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-medium mb-4">Pace calculator</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs text-slate-500">Tijd (mm:ss)</label>
+            <input id="paceTime" type="text" placeholder="5:30" class="w-full mt-1 bg-transparent border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/50">
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">Afstand (km)</label>
+            <input id="paceDist" type="text" value="1" class="w-full mt-1 bg-transparent border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/50">
+          </div>
+          <button onclick="calcPace()" class="w-full py-3 rounded-xl text-sm font-medium" style="background:var(--accent);color:#000">Bereken</button>
+          <div id="paceResult" class="text-sm text-slate-400 min-h-[40px]"></div>
+        </div>
+      </div>
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-medium mb-4">Doeltijd schatting</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between text-slate-400"><span>Huidige Yasso</span><span class="text-slate-300">~4:00</span></div>
+          <div class="flex justify-between text-slate-400"><span>Geschatte marathon</span><span class="text-slate-300">± 4:00–4:10</span></div>
+          <div class="pt-3 border-t border-white/5 text-xs text-slate-500">Gebaseerd op recente 800m-intervallen. Wordt nauwkeuriger naarmate je meer testen doet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-center text-slate-700 text-xs mt-12">Valerie · Rotterdam Marathon 2027</p>
 </div>
 
 <script>
 const MARATHON = new Date('2027-04-11T09:30:00');
-let PLAN = [{"week": "Week 1", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2026-12-07", "hfr_avg": 150.0, "hfr_max": 187.0, "kg": 70.0, "sport": "Run", "training": "Tempoloop 4x E-itv1000m H=3-4m", "notities": "Intervallen op 5:15 pace", "ondergrond": "Verhard", "tijd": "00:59:32", "km": 8.89, "kcal": 655.0}, {"dag": "di", "datum": "2026-12-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": "Walk", "training": null, "notities": "Ziek ", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2026-12-09", "hfr_avg": 139.0, "hfr_max": 157.0, "kg": null, "sport": "Run", "training": "Duurloop 1u10min @dlt2 + 5x 100m I-itv", "notities": "Ziek, dus tempo losgelaten en op harstlag getraind", "ondergrond": "Verhard", "tijd": "0:39:34", "km": 5.47, "kcal": 409.0}, {"dag": "do", "datum": "2026-12-10", "hfr_avg": 77.0, "hfr_max": null, "kg": null, "sport": "HYROX", "training": "Krachttraining fullbody", "notities": null, "ondergrond": null, "tijd": "00:40:22", "km": null, "kcal": 110.0}, {"dag": "vr", "datum": "2026-12-11", "hfr_avg": 144.0, "hfr_max": 186.0, "kg": null, "sport": "Run", "training": "10x souplesse 200m in 60sec H=2min", "notities": "Boven tempo gelopen, nog vrij hoge hartslag door ziek zijn", "ondergrond": "Verhard", "tijd": "00:49:10", "km": 6.84, "kcal": 520.0}, {"dag": "za", "datum": "2026-12-12", "hfr_avg": 152.0, "hfr_max": 159.0, "kg": null, "sport": "Run", "training": "Wisselduurloop 1u30min@dlt1 iedere 15min > 30sec@dl2", "notities": "leren eten gel/snoep/reep of combinatie", "ondergrond": "Verhard", "tijd": "01:40:32", "km": 16.7, "kcal": 1203.0}, {"dag": "zo", "datum": "2026-12-13", "hfr_avg": 150.0, "hfr_max": 184.0, "kg": null, "sport": "Cycle", "training": "Hyrox Compromised biking", "notities": "150 watt gefietst ", "ondergrond": "Binnen", "tijd": "00:59:39", "km": 14.0, "kcal": 500.0}]}, {"week": "Week 2", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2026-12-14", "hfr_avg": 149.0, "hfr_max": 167.0, "kg": null, "sport": "Run", "training": "Tempoloop 3x 10min AD H=3-4m", "notities": "3 min herstel", "ondergrond": "Verhard", "tijd": "00:56:17", "km": 9.2, "kcal": 646.0}, {"dag": "di", "datum": "2026-12-15", "hfr_avg": 135.0, "hfr_max": 171.0, "kg": null, "sport": "HYROX", "training": "Hyrox WOD", "notities": null, "ondergrond": "Binnen", "tijd": "00:57:10", "km": null, "kcal": 521.0}, {"dag": "wo", "datum": "2026-12-16", "hfr_avg": 158.0, "hfr_max": 190.0, "kg": null, "sport": "Run", "training": "4x Yasso800 @ 4:00min H=4:00 min@6:30-7:00 min/km joggen", "notities": "3:55-3:53-3:52-3:56", "ondergrond": "Verhard", "tijd": "00:51:40", "km": 8.75, "kcal": 644.0}, {"dag": "do", "datum": "2026-12-17", "hfr_avg": 87.0, "hfr_max": null, "kg": null, "sport": "HYROX", "training": "Kracht full body", "notities": null, "ondergrond": "Binnen", "tijd": "01:05:15", "km": null, "kcal": 220.0}, {"dag": "vr", "datum": "2026-12-18", "hfr_avg": 149.0, "hfr_max": 178.0, "kg": null, "sport": "Run", "training": "6x souplesse 400m H=2min", "notities": null, "ondergrond": "Verhard", "tijd": "00:43:34", "km": 6.8, "kcal": 492.0}, {"dag": "za", "datum": "2026-12-19", "hfr_avg": 148.0, "hfr_max": 158.0, "kg": null, "sport": "Run", "training": "Wisselduurloop 1u40min@dlt1 iedere 10min > 30sec@dlt2", "notities": "Veel wind, zware benen ", "ondergrond": "verhard", "tijd": "01:56:35", "km": 19.12, "kcal": 1367.0}, {"dag": "zo", "datum": "2026-12-20", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wandelen ", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 3", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2026-12-21", "hfr_avg": 144.0, "hfr_max": 189.0, "kg": null, "sport": "Run", "training": "Tempoloop 3x E-itv2000m H=4-5m", "notities": null, "ondergrond": "loopband", "tijd": "00:59:56", "km": 9.56, "kcal": 585.0}, {"dag": "di", "datum": "2026-12-22", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": "HYROX", "training": "krachttraining fullbody", "notities": null, "ondergrond": null, "tijd": "00:56:35", "km": null, "kcal": null}, {"dag": "wo", "datum": "2026-12-23", "hfr_avg": 150.0, "hfr_max": 162.0, "kg": null, "sport": "Run", "training": "Duurloop 1u10min @dlt2 + 5x 100m I-itv", "notities": "blaasontsteking en veel buikpijn dus Dlt1 gedaan", "ondergrond": "verhard", "tijd": "01:26:05", "km": 13.89, "kcal": 1003}, {"dag": "do", "datum": "2026-12-24", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": "HYROX", "training": "Hyrox WOD", "notities": null, "ondergrond": null, "tijd": "00:51:03", "km": null, "kcal": null}, {"dag": "vr", "datum": "2026-12-25", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "4x souplesse 400m AD H=90sec", "notities": "1e Kerstdag", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2026-12-26", "hfr_avg": 144.0, "hfr_max": 156.0, "kg": null, "sport": "Run", "training": "Wisselduurloop 1u40min@dlt1 iedere 15min > 30sec@dlt2", "notities": "2e Kerstdag", "ondergrond": "verhard", "tijd": "01:38:11", "km": 16.35, "kcal": 1151.0}, {"dag": "zo", "datum": "2026-12-27", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 4", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2026-12-28", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "3x 15min AD H=90sec", "notities": "Denk aan goede WU", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2026-12-29", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2026-12-30", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u30min@dlt1 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2026-12-31", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-01", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": "Nieuwjaarsdag", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-02", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 1u30min@dlt1 iedere 10min > 30sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-03", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 5", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2027-01-04", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Tempoloop 4x E-itv1000m H=3-4m", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-05", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-06", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u30min dlt1 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-01-07", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "4x souplesse 400m in AD H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-09", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "dlt2 marathon tempo 5:45 min/km", "notities": "TEST 20km Road to Rotterdam  tempo 5:45", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-10", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Cross wedstrijd korte afstand.", "notities": "Q-lite Enclave cross >> Wedstrijd vrouwen - 5850 meter", "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 6", "phase": "Overgang naar Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-01-11", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-01-12", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-13", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "6x Yasso800 @ 4:00min H=4:00 min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-01-14", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-15", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "6x souplesse 400m in AD H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-16", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u00min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-17", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 7", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-01-18", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-01-19", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-20", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-01-21", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-22", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-23", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-24", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 8", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-01-25", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "5x 15min AD H=90sec", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-01-26", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-27", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1:45min@dlt1 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-01-28", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-29", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "HYROX", "notities": "HYROX Amsterdam", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-30", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "dlt2 marathon tempo 5:45 min/km ???", "notities": "TEST 25km Road to Rotterdam  tempo 5:45", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-31", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 9", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-02-01", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-02-02", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-02-03", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-02-04", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-02-05", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-02-06", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": "Carnaval", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-02-07", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": "Carnaval", "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 10", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-02-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-02-09", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-02-10", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-02-11", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-02-12", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-02-13", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-02-14", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 11", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-02-15", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-02-16", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-02-17", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-02-18", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-02-19", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-02-20", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": "TEST 30km Road to Rotterdam  tempo 5:45", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-02-21", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 12", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-02-22", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-02-23", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-02-24", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-02-25", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-02-26", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-02-27", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-02-28", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 13", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-03-01", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-02", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-03", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-03-04", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-03-05", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-03-06", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-03-07", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 14", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-03-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-09", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-10", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-03-11", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-03-12", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-03-13", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-03-14", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": "b", "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 15", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-03-15", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-16", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-17", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-03-18", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-03-19", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-03-20", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": "TEST 35km Road to Rotterdam  tempo 5:45", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-03-21", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 16", "phase": "Wedstrijdperiode", "days": [{"dag": "ma", "datum": "2027-03-22", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-23", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-24", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-03-25", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-03-26", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-03-27", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-03-28", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": "Pasen", "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 17", "phase": "Wedstrijdperiode", "days": [{"dag": "ma", "datum": "2027-03-29", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": "Pasen", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-30", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-31", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-04-01", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-04-02", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-04-03", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-04-04", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 18", "phase": "Wedstrijdperiode", "days": [{"dag": "ma", "datum": "2027-04-05", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-04-06", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-04-07", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-04-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-04-09", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-04-10", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-04-11", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}];
+const PLAN = [{"week": "Week 1", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2026-12-07", "hfr_avg": 150.0, "hfr_max": 187.0, "kg": 70.0, "sport": "Run", "training": "Tempoloop 4x E-itv1000m H=3-4m", "notities": "Intervallen op 5:15 pace", "ondergrond": "Verhard", "tijd": "00:59:32", "km": 8.89, "kcal": 655.0}, {"dag": "di", "datum": "2026-12-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": "Walk", "training": null, "notities": "Ziek ", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2026-12-09", "hfr_avg": 139.0, "hfr_max": 157.0, "kg": null, "sport": "Run", "training": "Duurloop 1u10min @dlt2 + 5x 100m I-itv", "notities": "Ziek, dus tempo losgelaten en op harstlag getraind", "ondergrond": "Verhard", "tijd": "0:39:34", "km": 5.47, "kcal": 409.0}, {"dag": "do", "datum": "2026-12-10", "hfr_avg": 77.0, "hfr_max": null, "kg": null, "sport": "HYROX", "training": "Krachttraining fullbody", "notities": null, "ondergrond": null, "tijd": "00:40:22", "km": null, "kcal": 110.0}, {"dag": "vr", "datum": "2026-12-11", "hfr_avg": 144.0, "hfr_max": 186.0, "kg": null, "sport": "Run", "training": "10x souplesse 200m in 60sec H=2min", "notities": "Boven tempo gelopen, nog vrij hoge hartslag door ziek zijn", "ondergrond": "Verhard", "tijd": "00:49:10", "km": 6.84, "kcal": 520.0}, {"dag": "za", "datum": "2026-12-12", "hfr_avg": 152.0, "hfr_max": 159.0, "kg": null, "sport": "Run", "training": "Wisselduurloop 1u30min@dlt1 iedere 15min > 30sec@dl2", "notities": "leren eten gel/snoep/reep of combinatie", "ondergrond": "Verhard", "tijd": "01:40:32", "km": 16.7, "kcal": 1203.0}, {"dag": "zo", "datum": "2026-12-13", "hfr_avg": 150.0, "hfr_max": 184.0, "kg": null, "sport": "Cycle", "training": "Hyrox Compromised biking", "notities": "150 watt gefietst ", "ondergrond": "Binnen", "tijd": "00:59:39", "km": 14.0, "kcal": 500.0}]}, {"week": "Week 2", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2026-12-14", "hfr_avg": 149.0, "hfr_max": 167.0, "kg": null, "sport": "Run", "training": "Tempoloop 3x 10min AD H=3-4m", "notities": "3 min herstel", "ondergrond": "Verhard", "tijd": "00:56:17", "km": 9.2, "kcal": 646.0}, {"dag": "di", "datum": "2026-12-15", "hfr_avg": 135.0, "hfr_max": 171.0, "kg": null, "sport": "HYROX", "training": "Hyrox WOD", "notities": null, "ondergrond": "Binnen", "tijd": "00:57:10", "km": null, "kcal": 521.0}, {"dag": "wo", "datum": "2026-12-16", "hfr_avg": 158.0, "hfr_max": 190.0, "kg": null, "sport": "Run", "training": "4x Yasso800 @ 4:00min H=4:00 min@6:30-7:00 min/km joggen", "notities": "3:55-3:53-3:52-3:56", "ondergrond": "Verhard", "tijd": "00:51:40", "km": 8.75, "kcal": 644.0}, {"dag": "do", "datum": "2026-12-17", "hfr_avg": 87.0, "hfr_max": null, "kg": null, "sport": "HYROX", "training": "Kracht full body", "notities": null, "ondergrond": "Binnen", "tijd": "01:05:15", "km": null, "kcal": 220.0}, {"dag": "vr", "datum": "2026-12-18", "hfr_avg": 149.0, "hfr_max": 178.0, "kg": null, "sport": "Run", "training": "6x souplesse 400m H=2min", "notities": null, "ondergrond": "Verhard", "tijd": "00:43:34", "km": 6.8, "kcal": 492.0}, {"dag": "za", "datum": "2026-12-19", "hfr_avg": 148.0, "hfr_max": 158.0, "kg": null, "sport": "Run", "training": "Wisselduurloop 1u40min@dlt1 iedere 10min > 30sec@dlt2", "notities": "Veel wind, zware benen ", "ondergrond": "verhard", "tijd": "01:56:35", "km": 19.12, "kcal": 1367.0}, {"dag": "zo", "datum": "2026-12-20", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wandelen ", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 3", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2026-12-21", "hfr_avg": 144.0, "hfr_max": 189.0, "kg": null, "sport": "Run", "training": "Tempoloop 3x E-itv2000m H=4-5m", "notities": null, "ondergrond": "loopband", "tijd": "00:59:56", "km": 9.56, "kcal": 585.0}, {"dag": "di", "datum": "2026-12-22", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": "HYROX", "training": "krachttraining fullbody", "notities": null, "ondergrond": null, "tijd": "00:56:35", "km": null, "kcal": null}, {"dag": "wo", "datum": "2026-12-23", "hfr_avg": 150.0, "hfr_max": 162.0, "kg": null, "sport": "Run", "training": "Duurloop 1u10min @dlt2 + 5x 100m I-itv", "notities": "blaasontsteking en veel buikpijn dus Dlt1 gedaan", "ondergrond": "verhard", "tijd": "01:26:05", "km": 13.89, "kcal": 1003}, {"dag": "do", "datum": "2026-12-24", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": "HYROX", "training": "Hyrox WOD", "notities": null, "ondergrond": null, "tijd": "00:51:03", "km": null, "kcal": null}, {"dag": "vr", "datum": "2026-12-25", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "4x souplesse 400m AD H=90sec", "notities": "1e Kerstdag", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2026-12-26", "hfr_avg": 144.0, "hfr_max": 156.0, "kg": null, "sport": "Run", "training": "Wisselduurloop 1u40min@dlt1 iedere 15min > 30sec@dlt2", "notities": "2e Kerstdag", "ondergrond": "verhard", "tijd": "01:38:11", "km": 16.35, "kcal": 1151.0}, {"dag": "zo", "datum": "2026-12-27", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 4", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2026-12-28", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "3x 15min AD H=90sec", "notities": "Denk aan goede WU", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2026-12-29", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2026-12-30", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u30min@dlt1 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2026-12-31", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-01", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": "Nieuwjaarsdag", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-02", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 1u30min@dlt1 iedere 10min > 30sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-03", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 5", "phase": "Opbouwperiode V1", "days": [{"dag": "ma", "datum": "2027-01-04", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Tempoloop 4x E-itv1000m H=3-4m", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-05", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-06", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u30min dlt1 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-01-07", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "4x souplesse 400m in AD H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-09", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "dlt2 marathon tempo 5:45 min/km", "notities": "TEST 20km Road to Rotterdam  tempo 5:45", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-10", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Cross wedstrijd korte afstand.", "notities": "Q-lite Enclave cross >> Wedstrijd vrouwen - 5850 meter", "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 6", "phase": "Overgang naar Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-01-11", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-01-12", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-13", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "6x Yasso800 @ 4:00min H=4:00 min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-01-14", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-15", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "6x souplesse 400m in AD H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-16", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u00min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-17", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 7", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-01-18", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-01-19", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-20", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-01-21", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-22", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-23", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-24", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 8", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-01-25", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "5x 15min AD H=90sec", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-01-26", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-01-27", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1:45min@dlt1 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-01-28", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-01-29", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "HYROX", "notities": "HYROX Amsterdam", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-01-30", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "dlt2 marathon tempo 5:45 min/km ???", "notities": "TEST 25km Road to Rotterdam  tempo 5:45", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-01-31", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 9", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-02-01", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-02-02", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-02-03", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-02-04", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-02-05", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-02-06", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": "Carnaval", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-02-07", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": "Carnaval", "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 10", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-02-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-02-09", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-02-10", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-02-11", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-02-12", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-02-13", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-02-14", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 11", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-02-15", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-02-16", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-02-17", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-02-18", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-02-19", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-02-20", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": "TEST 30km Road to Rotterdam  tempo 5:45", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-02-21", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 12", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-02-22", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-02-23", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-02-24", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-02-25", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-02-26", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-02-27", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-02-28", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 13", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-03-01", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-02", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-03", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-03-04", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-03-05", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-03-06", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-03-07", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 14", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-03-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-09", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-10", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-03-11", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-03-12", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-03-13", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-03-14", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": "b", "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 15", "phase": "Opbouwperiode V2", "days": [{"dag": "ma", "datum": "2027-03-15", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-16", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-17", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-03-18", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-03-19", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-03-20", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": "TEST 35km Road to Rotterdam  tempo 5:45", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-03-21", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 16", "phase": "Wedstrijdperiode", "days": [{"dag": "ma", "datum": "2027-03-22", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-23", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-24", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-03-25", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-03-26", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-03-27", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-03-28", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": "Pasen", "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 17", "phase": "Wedstrijdperiode", "days": [{"dag": "ma", "datum": "2027-03-29", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": "Pasen", "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-03-30", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-03-31", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-04-01", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-04-02", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-04-03", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-04-04", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}, {"week": "Week 18", "phase": "Wedstrijdperiode", "days": [{"dag": "ma", "datum": "2027-04-05", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "45min AD @5:35min/km", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "di", "datum": "2027-04-06", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Core stability for Running", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "wo", "datum": "2027-04-07", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Duurloop 1u40min@dlt2 + 5x 100m I-itv", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "do", "datum": "2027-04-08", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "vr", "datum": "2027-04-09", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "10x souplesse 200m in 60sec H=2min", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "za", "datum": "2027-04-10", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "Wisselduurloop 2u20min@dlt1 iedere 15min > 60sec@dlt2", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}, {"dag": "zo", "datum": "2027-04-11", "hfr_avg": null, "hfr_max": null, "kg": null, "sport": null, "training": "actief herstel >>  wandelen / fietsen / zwemmen", "notities": null, "ondergrond": null, "tijd": null, "km": null, "kcal": null}]}];
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
 
 function updateCountdown() {
   const now = new Date();
@@ -106,7 +230,7 @@ function updateCountdown() {
   const d = Math.floor(diff / 86400000);
   const h = Math.floor((diff % 86400000) / 3600000);
   const m = Math.floor((diff % 3600000) / 60000);
-  document.getElementById('countdown').innerHTML = `${d}<span class="text-2xl text-slate-400">d</span> ${h}<span class="text-2xl text-slate-400">u</span> ${m}<span class="text-2xl text-slate-400">m</span>`;
+  document.getElementById('countdown').innerHTML = `${d}<span class="text-lg text-slate-500">d</span> ${String(h).padStart(2,'0')}<span class="text-lg text-slate-500">u</span> ${String(m).padStart(2,'0')}<span class="text-lg text-slate-500">m</span>`;
 }
 setInterval(updateCountdown, 30000);
 updateCountdown();
@@ -116,28 +240,35 @@ function toggleComplete(id) {
   const c = getCompleted();
   c[id] = !c[id];
   localStorage.setItem('valerieCompleted', JSON.stringify(c));
-  render();
+  renderAll();
 }
 
-function render() {
+function renderAll() {
   const completed = getCompleted();
-  const container = document.getElementById('weeksContainer');
-  container.innerHTML = '';
   let totalKm = 0, totalMin = 0, weeklyKm = [];
   const today = new Date().toISOString().slice(0,10);
+  let currentWeekHtml = '';
+
+  const weeksContainer = document.getElementById('weeksContainer');
+  weeksContainer.innerHTML = '';
 
   PLAN.forEach((week, wi) => {
-    const phaseClass = week.phase?.includes('V2') ? 'phase-v2' : week.phase?.includes('Wedstrijd') ? 'phase-wed' : 'phase-v1';
+    const phaseClass = week.phase?.includes('V2') ? 'phase-v2' : week.phase?.includes('Wedstrijd') ? 'phase-race' : '';
     let weekKm = 0;
     const weekDiv = document.createElement('div');
-    weekDiv.className = `glass rounded-3xl p-6 ${phaseClass} card-hover`;
+    weekDiv.className = `glass rounded-3xl overflow-hidden ${phaseClass}`;
     weekDiv.innerHTML = `
-      <div class="flex items-baseline justify-between mb-4">
-        <h2 class="text-2xl font-bold">${week.week}</h2>
-        <span class="text-sm text-slate-400">${week.phase || ''}</span>
-      </div>`;
-    const daysGrid = document.createElement('div');
-    daysGrid.className = 'grid md:grid-cols-2 lg:grid-cols-3 gap-3';
+      <div class="px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="font-medium">${week.week}</div>
+          <div class="text-xs text-slate-500">${week.phase || ''}</div>
+        </div>
+        <div class="phase-bar w-16"></div>
+      </div>
+      <div class="px-5 pb-4 grid md:grid-cols-2 gap-2" id="days-${wi}"></div>
+    `;
+    weeksContainer.appendChild(weekDiv);
+    const daysGrid = weekDiv.querySelector(`#days-${wi}`);
 
     week.days.forEach((day, di) => {
       const id = `${wi}-${di}`;
@@ -148,75 +279,95 @@ function render() {
         if (p.length >= 2) totalMin += parseInt(p[0])*60 + parseInt(p[1]);
       }
       const isToday = day.datum === today;
+      const icon = day.sport === 'Run' ? 'fa-person-running' : day.sport === 'HYROX' ? 'fa-dumbbell' : day.sport === 'Cycle' ? 'fa-bicycle' : 'fa-walking';
       const card = document.createElement('div');
-      card.className = `rounded-2xl p-4 border border-white/5 ${isDone ? 'done' : ''} ${isToday ? 'ring-2 ring-emerald-500/50' : ''}`;
-      const icon = day.sport === 'Run' ? 'fa-person-running text-emerald-400' : 
-                   day.sport === 'HYROX' ? 'fa-dumbbell text-violet-400' : 
-                   day.sport === 'Cycle' ? 'fa-bicycle text-cyan-400' : 'fa-walking text-slate-400';
+      card.className = `day-card p-3.5 ${isDone ? 'done' : ''} ${isToday ? 'today' : ''}`;
       card.innerHTML = `
         <div class="flex justify-between items-start gap-3">
           <div class="flex-1 min-w-0">
-            <div class="font-semibold flex items-center gap-2">
-              <i class="fas ${icon}"></i>
+            <div class="flex items-center gap-2 text-xs font-medium mb-1">
+              <i class="fas ${icon} text-slate-500"></i>
               <span>${day.dag.toUpperCase()} ${day.datum.slice(8)}-${day.datum.slice(5,7)}</span>
-              ${isToday ? '<span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">vandaag</span>' : ''}
+              ${isToday ? '<span class="text-[10px] uppercase tracking-wider" style="color:var(--accent)">vandaag</span>' : ''}
             </div>
-            <div class="text-sm text-slate-300 mt-1 leading-snug">${day.training || day.notities || 'Rust / actief herstel'}</div>
+            <div class="text-sm leading-snug">${day.training || day.notities || 'Rust / actief herstel'}</div>
             ${day.notities && day.training ? `<div class="text-xs text-slate-500 mt-1">${day.notities}</div>` : ''}
-            ${day.km ? `<div class="text-xs mt-2 text-emerald-300"><i class="fas fa-route mr-1"></i>${day.km} km • ${day.tijd||''} • ${day.kcal||''} kcal</div>` : ''}
-            ${day.hfr_avg ? `<div class="text-xs text-slate-500">HF ${day.hfr_avg} / ${day.hfr_max||'—'}</div>` : ''}
+            ${day.km ? `<div class="text-xs text-slate-400 mt-1.5">${day.km} km · ${day.tijd||''}</div>` : ''}
           </div>
-          <button onclick="toggleComplete('${id}')" class="text-xl shrink-0 ${isDone ? 'text-emerald-400' : 'text-slate-600 hover:text-slate-400'}">
-            <i class="fas ${isDone ? 'fa-check-circle' : 'fa-circle'}"></i>
+          <button onclick="toggleComplete('${id}')" class="w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center shrink-0 ${isDone ? 'bg-emerald-500 border-emerald-500 text-black' : ''}">
+            ${isDone ? '<i class="fas fa-check text-[9px]"></i>' : ''}
           </button>
         </div>
       `;
       daysGrid.appendChild(card);
+      if (isToday || (day.datum >= today && !currentWeekHtml && wi === Math.min(wi, PLAN.length-1))) {
+        // highlight current week later
+      }
     });
-    weekDiv.appendChild(daysGrid);
-    container.appendChild(weekDiv);
+
     weeklyKm.push(Math.round(weekKm * 10) / 10);
     totalKm += weekKm;
   });
 
   document.getElementById('totalKm').textContent = totalKm.toFixed(1);
   document.getElementById('totalHours').textContent = (totalMin/60).toFixed(1);
-  const totalPlanned = 18 * 40; // rough
-  document.getElementById('progressPct').textContent = Math.min(100, Math.round((totalKm / 600) * 100)) + '%';
+  document.getElementById('progressPct').textContent = Math.min(99, Math.round((totalKm / 550) * 100)) + '%';
 
-  // Phase
+  // Current phase
   let phase = 'Opbouw';
   PLAN.forEach(w => {
-    if (w.days.some(d => d.datum <= today && w.days[w.days.length-1].datum >= today)) phase = w.phase || phase;
+    if (w.days.some(d => d.datum <= today && (w.days[w.days.length-1]?.datum || '') >= today)) phase = w.phase || phase;
   });
   document.getElementById('currentPhase').textContent = (phase.split(' ')[0] || 'V1').replace('Opbouwperiode','V1').replace('Wedstrijdperiode','Race');
 
+  // This week highlight
+  const thisWeekEl = document.getElementById('thisWeek');
+  const currentWeekIdx = PLAN.findIndex(w => w.days.some(d => d.datum >= today));
+  if (currentWeekIdx >= 0) {
+    const w = PLAN[currentWeekIdx];
+    thisWeekEl.innerHTML = `<div class="text-xs text-slate-500 mb-3">Deze week</div><div class="font-medium mb-1">${w.week}</div><div class="text-sm text-slate-400">${w.phase || ''}</div>`;
+  }
+
+  // Charts
   if (window.kmChartInstance) window.kmChartInstance.destroy();
   const ctx = document.getElementById('kmChart').getContext('2d');
   window.kmChartInstance = new Chart(ctx, {
     type: 'bar',
-    data: {
-      labels: PLAN.map(w => w.week.replace('Week ','W')),
-      datasets: [{
-        data: weeklyKm,
-        backgroundColor: 'rgba(52, 211, 153, 0.55)',
-        borderColor: 'rgb(52, 211, 153)',
-        borderWidth: 1,
-        borderRadius: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
-        x: { grid: { display: false }, ticks: { color: '#64748b', maxRotation: 0 } }
-      }
-    }
+    data: { labels: PLAN.map(w => w.week.replace('Week ','')), datasets: [{ data: weeklyKm, backgroundColor: 'rgba(62,224,177,0.4)', borderRadius: 4, borderSkipped: false }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { size: 10 } }, border: { display: false } }, x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 10 } }, border: { display: false } } } }
   });
+
+  // Milestones
+  const milestones = [
+    { km: 20, label: '20 km test' },
+    { km: 25, label: '25 km' },
+    { km: 30, label: '30 km' },
+    { km: 35, label: '35 km' },
+    { km: 42.2, label: 'Marathon' }
+  ];
+  document.getElementById('milestones').innerHTML = milestones.map(m => {
+    const done = totalKm >= m.km;
+    return `<div class="flex items-center justify-between"><span class="${done ? 'line-through text-slate-500' : ''}">${m.label}</span><span class="text-xs ${done ? 'text-emerald-400' : 'text-slate-500'}">${done ? 'behaald' : m.km + ' km'}</span></div>`;
+  }).join('');
+
+  // Long runs (simple)
+  const longRuns = PLAN.flatMap(w => w.days.filter(d => d.km && parseFloat(d.km) >= 15)).slice(0, 6);
+  document.getElementById('longRuns').innerHTML = longRuns.length ? longRuns.map(d => `<div>${d.datum} · ${d.km} km · ${d.tijd||''}</div>`).join('') : 'Nog geen lange duurloop gelogd.';
 }
 
-render();
+function calcPace() {
+  const t = document.getElementById('paceTime').value.trim();
+  const d = parseFloat(document.getElementById('paceDist').value) || 1;
+  const parts = t.split(':');
+  if (parts.length < 2) { document.getElementById('paceResult').textContent = 'Gebruik mm:ss'; return; }
+  const sec = parseInt(parts[0])*60 + parseInt(parts[1]);
+  const paceSec = sec / d;
+  const m = Math.floor(paceSec / 60);
+  const s = Math.round(paceSec % 60);
+  document.getElementById('paceResult').textContent = `Pace: ${m}:${String(s).padStart(2,'0')} min/km`;
+}
+
+renderAll();
 </script>
 </body>
 </html>
